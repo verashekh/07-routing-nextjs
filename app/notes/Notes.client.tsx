@@ -1,29 +1,19 @@
 // app/notes/Notes.client.tsx
 'use client';
-
 import { useState } from 'react';
+import Link from 'next/link';
 import { useDebouncedCallback } from 'use-debounce';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
 import css from './NotesPage.module.css';
-
 import NoteList from '@/components/NoteList/NoteList';
 import SearchBox from '@/components/SearchBox/SearchBox';
 import Pagination from '@/components/Pagination/Pagination';
-import NoteForm from '@/components/NoteForm/NoteForm';
-import Modal from '@/components/Modal/Modal';
-
-// ⚠️ Перевір, що ці компоненти в тебе існують саме тут.
-// Якщо вони лежать в іншому місці/називаються інакше — змінимо імпорт.
 
 import type { NoteTag } from '@/types/note';
 import { fetchNotes } from '@/lib/api';
 
 export default function NotesClient() {
-  // modal state
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // параметри
   const [page, setPage] = useState(1);
   const [perPage] = useState(10);
   const [tag] = useState<NoteTag | undefined>(undefined);
@@ -68,19 +58,13 @@ export default function NotesClient() {
           />
         )}
 
-        <button className={css.button} onClick={() => setIsModalOpen(true)}>
+        <Link className={css.button} href="/notes/new">
           Create note +
-        </button>
+        </Link>
       </header>
 
-      {isModalOpen && (
-        <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm onClose={() => setIsModalOpen(false)} />
-        </Modal>
-      )}
       {isLoading && <p>Loading...</p>}
       {!isLoading && isFetching && <p>Updating...</p>}
-
       {isError && <p>Could not fetch the list of notes.</p>}
 
       {!isLoading && !isError && notes.length === 0 && (
